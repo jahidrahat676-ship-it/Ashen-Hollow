@@ -30,10 +30,10 @@ interface JoystickPosition {
 
 // 1 Babylon unit = 1 metre
 const EYE_HEIGHT = 1.65;
-const MOVE_SPEED = 1.1;
+const MOVE_SPEED = 2.0;
 const DEAD_ZONE = 0.12;
-const ROOM_W = 5;
-const ROOM_L = 6;
+const ROOM_W = 7.5;
+const ROOM_L = 9;
 const ROOM_H = 2.8;
 
 const clamp = (value: number, min: number, max: number): number => Math.max(min, Math.min(max, value));
@@ -297,7 +297,7 @@ function App() {
     const room = createRoom(scene, kit, ROOM_W, ROOM_L, ROOM_H);
     const { halfW, halfL, wood, darkWood, trimWood, brass } = room;
 
-    const camera = new FreeCamera('player-camera', new Vector3(0, EYE_HEIGHT, -2.2), scene);
+    const camera = new FreeCamera('player-camera', new Vector3(0, EYE_HEIGHT, -3.4), scene);
     camera.minZ = 0.05;
     camera.maxZ = 40;
     camera.fov = 1.1;
@@ -445,7 +445,7 @@ function App() {
     });
 
     // Armchair (seat 0.45) in the back-right corner
-    addFurniture(scene, pieces, 'armchair', 1.85, halfL - 0.45, 0, (armchair) => {
+    addFurniture(scene, pieces, 'armchair', halfW - 0.45, halfL - 0.45, 0, (armchair) => {
       kit.legs(armchair, 'armchair', 0.8, 0.8, 0.05, 0.1, darkWood);
       kit.part(armchair, 'armchair-base', 0.8, 0.15, 0.8, 0, 0.175, 0, cloth);
       kit.blob(armchair, 'armchair-seat-cushion', 0.5, 0.14, 0.56, 0, 0.38, -0.04, cloth);
@@ -552,13 +552,13 @@ function App() {
     ceilingLight.diffuse = new Color3(1, 0.62, 0.32);
     ceilingLight.specular = new Color3(0.4, 0.25, 0.12);
     ceilingLight.intensity = 0.9;
-    ceilingLight.range = 7;
+    ceilingLight.range = 10;
 
     const moonLight = new SpotLight('moonlight', new Vector3(0.9, 1.8, halfL - 0.1), new Vector3(-0.25, -0.45, -1), 1.6, 2, scene);
     moonLight.diffuse = new Color3(0.4, 0.55, 0.85);
     moonLight.specular = new Color3(0.2, 0.3, 0.45);
     moonLight.intensity = 1.1;
-    moonLight.range = 9;
+    moonLight.range = 12;
 
     const bedsideLight = new PointLight('bedside-lamp-light', new Vector3(-0.1, 0.85, halfL - 0.3), scene);
     bedsideLight.diffuse = new Color3(1, 0.6, 0.28);
@@ -629,7 +629,7 @@ function App() {
       const inputY = clamp(movementRef.current.y + keyboardY, -1, 1);
       const magnitude = Math.min(1, Math.hypot(inputX, inputY));
       const strength = magnitude < DEAD_ZONE ? 0 : (magnitude - DEAD_ZONE) / (1 - DEAD_ZONE);
-      const speed = MOVE_SPEED * Math.pow(strength, 1.4);
+      const speed = MOVE_SPEED * Math.pow(strength, 1.1);
       const yaw = camera.rotation.y;
       let targetX = 0;
       let targetZ = 0;
@@ -639,7 +639,7 @@ function App() {
         targetX = (Math.sin(yaw) * dirY + Math.cos(yaw) * dirX) * speed;
         targetZ = (Math.cos(yaw) * dirY - Math.sin(yaw) * dirX) * speed;
       }
-      const blend = 1 - Math.exp(-delta * 8);
+      const blend = 1 - Math.exp(-delta * 12);
       velocityX += (targetX - velocityX) * blend;
       velocityZ += (targetZ - velocityZ) * blend;
       camera.cameraDirection.set(velocityX * delta, 0, velocityZ * delta);
